@@ -3,6 +3,7 @@ import { store } from '../store.js';
 import { addLog, uid } from '../state.js';
 import { applyRating, RATINGS } from '../session.js';
 import { exerciseById } from '../basics.js';
+import { cloud, syncLabel } from '../cloud.js';
 import { chime, audio } from '../audio.js';
 import { esc, clock, toast, keepAwake } from '../ui.js';
 import { exercisePlayer } from './exercise-player.js';
@@ -21,7 +22,7 @@ export function practice(root, single = null) {
       <div class="practice">
         <header class="practice-head"><div class="wrap">
           <a class="back" href="${single ? (step.kind === 'song' ? '#/song/' + step.ref : '#/basics') : '#/'}" aria-label="나가기">←</a>
-          <div><h1>${esc(d.name)}</h1><p>${s ? `${s.steps.length}개 중 ${s.index + 1}번째, ` : ''}${esc(step.kind === 'song' ? d.detail : d.area)}</p></div>
+          <div><h1>${esc(d.name)}</h1><p>${s ? `${s.steps.length}개 중 ${s.index + 1}번째, ` : ''}${esc(step.kind === 'song' ? d.detail : d.area)}</p>${cloud.user ? `<p class="sync-now" data-sync>${syncLabel()}</p>` : ''}</div>
           <time id="time">${clock(limit ? Math.max(0, limit - step.elapsed) : step.elapsed)}</time>
         </div>${limit ? '<div class="bar"><i></i></div>' : ''}</header>
         <div class="wrap" id="body"></div>

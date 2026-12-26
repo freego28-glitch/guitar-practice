@@ -1,5 +1,5 @@
 import { store } from './store.js';
-import { initCloud, cloud, onCloudChange } from './cloud.js';
+import { initCloud, syncLabel, onCloudChange } from './cloud.js';
 import { home } from './views/home.js';
 import { practice } from './views/practice.js';
 import { basics } from './views/basics.js';
@@ -31,7 +31,7 @@ function route() {
 
 addEventListener('hashchange', route);
 store.onRemoteChange(() => view?.refresh?.());
-const mark = () => { document.getElementById('sync').textContent = { off: '이 기기에 저장', loading: '확인 중', out: '로그인', syncing: '합치는 중', synced: '저장됨', error: '연결 안 됨' }[cloud.status]; };
+const mark = () => { document.querySelectorAll('[data-sync]').forEach(el => { el.textContent = syncLabel(); }); };
 onCloudChange(mark);
 mark();
 route();

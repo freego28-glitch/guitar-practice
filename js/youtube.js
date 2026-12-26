@@ -54,7 +54,8 @@ export function createPlayer(holder, videoId, { onFail, onState } = {}) {
     const el = document.createElement('div');
     holder.replaceChildren(el);
     player = new YT.Player(el, {
-      videoId, width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com',
+      videoId, width: '100%', height: '100%', // youtube-nocookie.com은 유튜브 로그인을 알아보지 못한다. 로그인 확인이나 Premium이 풀리지 않게 일반 주소를 쓴다.
+      host: 'https://www.youtube.com',
       playerVars: { playsinline: 1, rel: 0, origin: location.origin, start: Math.floor(range?.start || 0) },
       events: {
         onReady: () => { ready = true; player.setPlaybackRate(rate); if (range) { player.seekTo(range.start, true); player.pauseVideo(); } },

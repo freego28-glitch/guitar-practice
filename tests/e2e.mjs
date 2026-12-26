@@ -13,7 +13,7 @@ const url = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
 
 // 유튜브 대신 쓰는 가짜 플레이어. mode=blocked면 외부 재생이 막힌 영상처럼 군다.
-const fakeYT = mode => `window.YT={Player:class{constructor(el,o){window.__p=this;this.t=0;this.r=1;this.s=2;this.o=o;this.k=setInterval(()=>{if(this.s===1)this.t+=.05*this.r*(window.__fast||1)},50);
+const fakeYT = mode => `window.YT={Player:class{constructor(el,o){window.__host=o.host;window.__p=this;this.t=0;this.r=1;this.s=2;this.o=o;this.k=setInterval(()=>{if(this.s===1)this.t+=.05*this.r*(window.__fast||1)},50);
  setTimeout(()=>${mode === 'blocked' ? 'o.events.onError({data:150})' : 'o.events.onReady()'},30)}
  set(s){this.s=s;this.o.events.onStateChange({data:s})} playVideo(){this.set(1)} pauseVideo(){this.set(2)} seekTo(t){this.t=t;(window.__seeks||=[]).push(t)} getCurrentTime(){return this.t} getPlayerState(){return this.s} setPlaybackRate(r){this.r=r} destroy(){clearInterval(this.k)}}};onYouTubeIframeAPIReady();`;
 
@@ -21,7 +21,7 @@ async function open(width, height, mode = 'ok', state = null) {
   const ctx = await browser.newContext({ viewport: { width, height }, permissions: ['microphone'], colorScheme: mode === 'dark' ? 'dark' : 'light' });
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.route(/fonts\.g/, r => r.abort());
+  await page.route(/jsdelivr/, r => r.abort());
   await page.route(/youtube\.com\/iframe_api/, r => (mode === 'offline' ? r.abort() : r.fulfill({ contentType: 'text/javascript', body: fakeYT(mode) })));
   if (state) await page.addInitScript(s => { if (!localStorage.getItem('guitar-practice-v1')) localStorage.setItem('guitar-practice-v1', s); }, JSON.stringify(state));
   await page.goto(url);
@@ -129,7 +129,8 @@ for (const mode of ['blocked', 'offline']) {
     page.on('pageerror', e => errors.push(e.message));
     await page.exposeFunction('dbRead', () => ({ doc, version }));
     await page.exposeFunction('dbWrite', (d, v) => { if (v !== version) return false; doc = d; version++; return true; });
-    await page.route(/fonts\.g/, r => r.abort());
+    await page.route(/youtube\.com\/iframe_api/, r => r.fulfill({ contentType: 'text/javascript', body: fakeYT('ok') }));
+    await page.route(/jsdelivr/, r => r.abort());
     await page.route(/js\/config\.js/, r => r.fulfill({ contentType: 'text/javascript', body: 'export const firebaseConfig = {};' }));
     await page.route(/firebasejs/, r => {
       const js = /firebase-app/.test(r.request().url()) ? 'export const initializeApp=()=>({});'
@@ -149,6 +150,12 @@ for (const mode of ['blocked', 'offline']) {
   await a.add('휴대폰 곡'); await b.add('컴퓨터 곡');
   await a.login(); await b.login(); await a.waitForTimeout(400);
   assert.deepEqual(await a.titles(), ['컴퓨터 곡', '휴대폰 곡']); assert.deepEqual(await b.titles(), ['컴퓨터 곡', '휴대폰 곡']);
+  // 유튜브 곡을 틀어도, 나갔다 와도 로그인이 유지되고 화면에 보인다
+  await a.click('nav >> text=내 곡'); await a.click('[data-rec]'); await a.click('#sections a'); await a.click('#run'); await a.waitForTimeout(500);
+  assert.match(await a.textContent('.practice-head [data-sync]'), /로그인됨/); assert.equal(await a.evaluate(() => __host), 'https://www.youtube.com');
+  if (shots) await a.screenshot({ path: `${shots}/login-play.png` });
+  await a.click('.back'); await a.waitForSelector('#sections'); assert.match(await a.textContent('#sync'), /로그인됨/);
+  await a.click('.edit summary'); await a.click('#del-song'); await a.click('#del-song');
   await a.click('nav >> text=내 곡'); await a.click('text=컴퓨터 곡'); await a.click('.edit summary'); await a.click('#del-song'); await a.click('#del-song');
   await b.waitForTimeout(2200);
   assert.deepEqual(await b.titles(), ['휴대폰 곡']);
