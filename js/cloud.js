@@ -62,6 +62,7 @@ async function signIn() {
   catch (e) {
     if (/popup-closed|cancelled/.test(e.code)) return '';
     if (/popup-blocked|disallowed|operation-not-supported/.test(e.code)) return '로그인 창이 막혔습니다. 카카오톡 안에서 열었다면 크롬이나 사파리에서 다시 열어 주세요.';
+    if (/operation-not-allowed/.test(e.code)) return 'Firebase의 Authentication에서 Google 로그인이 아직 꺼져 있습니다.';
     if (/unauthorized-domain/.test(e.code)) return '이 주소가 Firebase의 승인된 도메인에 없습니다. 설정 안내의 3단계를 확인해 주세요.';
     return `로그인하지 못했습니다. 잠시 뒤 다시 눌러 주세요. (${e.code || '알 수 없는 오류'})`;
   }
