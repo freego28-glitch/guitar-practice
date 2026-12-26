@@ -12,6 +12,8 @@ export const OPEN = {
   Dmaj7: f('xx0222'), Amaj7: f('x02120'), Gmaj7: f('320002'),
   Cadd9: f('x32030'), Dsus4: f('xx0233'), Dsus2: f('xx0230'), Asus4: f('x02230'), Asus2: f('x02200'), Esus4: f('022200')
 };
+// 베이스가 다른 코드 중 자주 나오는 것. 나머지 분수 코드는 앞 코드의 모양을 보여 준다.
+export const SLASH = { 'D/F#': f('200232'), 'G/B': f('x20003'), 'C/G': f('332010'), 'Am/G': f('302210') };
 // 6번 줄이 으뜸음인 모양(E)과 5번 줄이 으뜸음인 모양(A)을 옮겨 쓴다.
 const E_SHAPE = { '': [0, 2, 2, 1, 0, 0], m: [0, 2, 2, 0, 0, 0], 7: [0, 2, 0, 1, 0, 0], m7: [0, 2, 0, 0, 0, 0], maj7: [0, null, 1, 1, 0, null], sus4: [0, 2, 2, 2, 0, 0] };
 const A_SHAPE = { '': [null, 0, 2, 2, 2, 0], m: [null, 0, 2, 2, 1, 0], 7: [null, 0, 2, 0, 2, 0], m7: [null, 0, 2, 0, 1, 0], maj7: [null, 0, 2, 1, 2, 0], sus4: [null, 0, 2, 2, 3, 0] };
@@ -32,6 +34,7 @@ export const parseChords = text =>
 export function chordShape(name) {
   const c = parseChord(name);
   if (!c) return null;
+  if (SLASH[name.trim()]) return SLASH[name.trim()];
   const open = OPEN[c.root + c.quality];
   if (open) return open;
   const e = E_SHAPE[c.quality], a = A_SHAPE[c.quality];

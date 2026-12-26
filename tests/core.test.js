@@ -109,7 +109,8 @@ test('모든 코드 모양이 그 코드의 음만 내고 필요한 음을 갖�
 test('코드 글자 읽기', () => {
   assert.deepEqual(parseChords('G - D | Em, C'), ['G', 'D', 'Em', 'C']);
   assert.deepEqual(chordShape('Bb'), chordShape('A#'));
-  assert.deepEqual(chordShape('G/B'), chordShape('G'));
+  assert.deepEqual(chordShape('Em/D'), chordShape('Em'));
+  for (const [n, bass] of [['D/F#', 6], ['G/B', 11], ['C/G', 7], ['Am/G', 7]]) assert.equal(shapeMidi(chordShape(n)).find(m => m !== null) % 12, bass, n);
   assert.equal(chordShape('<b>'), null);
   assert.equal(chordSvg('H'), '');
 });
