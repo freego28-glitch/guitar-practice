@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기타 10분 연습</title>
+<meta name="claude:search" content="A Korean guitar practice app. The first screen shows today's ten-minute session on a drawn fretboard, with chord-change and strumming drills, YouTube section looping, a metronome and a tuner.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#a3dccd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 30C10 25 3 15 3 8c0-4 6-6 13-6s13 2 13 6c0 7-7 17-13 22z' fill='%23d3341f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav aria-label="메뉴"><div class="wrap">
+  <a href="#/" data-tab="">오늘</a><a href="#/songs" data-tab="songs">내 곡</a><a href="#/basics" data-tab="basics">기초</a><a href="#/tools" data-tab="tools">도구</a>
+  <a href="#/tools" class="sync" id="sync"></a>
+</div></nav>
+<main id="view"></main>
+<div id="toast" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
