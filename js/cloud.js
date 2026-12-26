@@ -5,7 +5,7 @@ import { store } from './store.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/12.6.0/';
 export const cloud = { enabled: !!firebaseConfig, user: null, status: firebaseConfig ? 'loading' : 'off', signIn, signOut };
-export const syncLabel = () => ({ off: '이 기기에 저장', loading: '확인 중', out: '로그인', syncing: '로그인됨, 합치는 중', synced: '로그인됨', error: '로그인됨, 연결 대기' }[cloud.status]);
+export const syncLabel = () => ({ off: '이 기기에 저장', loading: '확인 중', out: '로그인', syncing: '로그인됨, 합치는 중', synced: '로그인됨', error: cloud.user ? '로그인됨, 연결 대기' : '연결 안 됨' }[cloud.status]);
 const listeners = new Set();
 export const onCloudChange = fn => { listeners.add(fn); return () => listeners.delete(fn); };
 const set = (status, user = cloud.user) => { Object.assign(cloud, { status, user }); listeners.forEach(f => f()); };
